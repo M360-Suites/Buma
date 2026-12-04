@@ -13,7 +13,6 @@ import gpc from "./gpc.png";
 import mobil from "./mobil.png";
 import scm from "./scm.png";
 import maybrands from "./may.png";
-import auth from "./auth.png";
 import ban from "./ban.jpeg";
 import ba3 from "./ba3.jpeg";
 
@@ -46,6 +45,5 @@ export {
 	mobil,
 	scm,
 	maybrands,
-	auth,
 	ban,
 };

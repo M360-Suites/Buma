@@ -6,11 +6,6 @@ import ClarityScript from "@/components/Clarity";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Toaster } from "sonner";
 import AnalyticsScript from "@/components/Analytics";
-import AuthGate from "@/components/auth/AuthGate";
-import AccountControls from "@/components/auth/AccountControls";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
 	title: "Buma | Africa's No.1 Media Buying Marketplace",
@@ -99,23 +94,11 @@ const organizationSchema = {
 	],
 };
 
-export default async function RootLayout({
+export default function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const supabaseConfigured = isSupabaseConfigured();
-	let user: { email?: string } | null = null;
-	let authError: string | null = null;
-
-	if (supabaseConfigured) {
-		const { data, error } = await (await createClient()).auth.getUser();
-		user = data.user;
-		if (error && error.name !== "AuthSessionMissingError") {
-			authError = "We couldn't verify your session. Please try again.";
-		}
-	}
-
 	return (
 		<html lang='en'>
 			<head>
@@ -133,17 +116,10 @@ export default async function RootLayout({
 				/>
 			</head>
 			<body className={`antialiased`}>
-				{user && !authError ? (
-					<>
-						<Header />
-						<AccountControls email={user.email ?? ""} />
-						{children}
-						<Footer />
-						<FloatingWhatsApp />
-					</>
-				) : (
-					<AuthGate configured={supabaseConfigured} authError={authError} />
-				)}
+				<Header />
+				{children}
+				<Footer />
+				<FloatingWhatsApp />
 				<ClarityScript />
 				<AnalyticsScript />
 				<Toaster richColors position='top-right' />
