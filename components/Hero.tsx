@@ -53,7 +53,7 @@ const Hero = () => {
 			<div className='mx-auto w-full max-w-7xl px-6 pb-8 pt-28 md:pb-10'>
 				<div className='max-w-4xl space-y-6'>
 					<h1 className='text-[2.6rem] font-bold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-[4.25rem]'>
-						E-media buying in Africa,{" "}
+						E-Media buying in Africa,{" "}
 						<span className='text-primary-purple-light'>all in one place.</span>
 					</h1>
 

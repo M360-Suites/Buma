@@ -80,7 +80,7 @@ export default async function AboutPage() {
 							About BUMA
 						</p>
 						<h1 className='text-4xl font-bold leading-[1.05] tracking-tight md:text-5xl xl:text-6xl'>
-							Media buying in Africa, all in one place.
+							E-Media buying in Africa, all in one place.
 						</h1>
 						<p className='max-w-xl text-lg leading-relaxed text-gray-300'>
 							BUMA is an e-media buying platform. We bring media options, rate cards, and
