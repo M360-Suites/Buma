@@ -9,9 +9,9 @@ import ChannelIndex, { channels } from "@/components/home/ChannelIndex";
 import { getInventoryCounts } from "@/lib/media";
 
 export const metadata: Metadata = {
-	title: "About Buma | Media Intelligence & Planning Platform for Nigeria",
+	title: "About Buma | E-Media Buying Platform for Africa",
 	description:
-		"BUMA brings media options, rate cards, and contacts into one place so planners, buyers, and agencies can find the right options, compare prices, and plan campaigns faster.",
+		"BUMA brings media options, rate cards, and contacts into one place so media buyers, agencies, and brands can find the right options, compare prices, and book campaigns faster.",
 	alternates: { canonical: "https://www.mybuma.com/about" },
 };
 
@@ -20,22 +20,22 @@ export const revalidate = 300;
 
 const audiences = [
 	{
-		title: "Media planners",
+		title: "Media buyers",
 		verb: "Find",
 		icon: "mdi:compass-outline",
-		description: "Discover the right options for every brief and audience.",
+		description: "Discover the right placements for every brief and audience.",
 	},
 	{
-		title: "Media buyers",
+		title: "Agencies",
 		verb: "Compare",
 		icon: "mdi:scale-balance",
 		description: "Weigh prices and placements across channels at a glance.",
 	},
 	{
-		title: "Agencies",
-		verb: "Plan",
+		title: "Brands",
+		verb: "Book",
 		icon: "mdi:calendar-check-outline",
-		description: "Turn briefs into ready-to-run campaigns, faster.",
+		description: "Go from brief to booked media without the back-and-forth.",
 	},
 ];
 
@@ -80,11 +80,11 @@ export default async function AboutPage() {
 							About BUMA
 						</p>
 						<h1 className='text-4xl font-bold leading-[1.05] tracking-tight md:text-5xl xl:text-6xl'>
-							Media planning in Nigeria, all in one place.
+							Media buying in Africa, all in one place.
 						</h1>
 						<p className='max-w-xl text-lg leading-relaxed text-gray-300'>
-							BUMA is a media intelligence and planning platform. We bring media options, rate
-							cards, and contacts into one place, so planners can find, compare and book
+							BUMA is an e-media buying platform. We bring media options, rate cards, and
+							contacts into one place, so buyers can find, compare and book
 							without the chase.
 						</p>
 						<div className='flex flex-wrap items-center gap-6 pt-1'>
@@ -173,7 +173,7 @@ export default async function AboutPage() {
 						</p>
 						<p className='text-3xl font-bold leading-tight tracking-tight text-gray-950 md:text-5xl'>
 							To be the <span className='text-primary-purple'>most trusted place</span> for
-							planning and buying media across Africa.
+							buying media across Africa.
 						</p>
 					</div>
 					<div className='grid gap-4 py-12 md:grid-cols-[14rem_1fr] md:gap-12 md:py-16'>
@@ -183,7 +183,7 @@ export default async function AboutPage() {
 						</p>
 						<div>
 							<p className='text-3xl font-bold leading-tight tracking-tight text-gray-950 md:text-5xl'>
-								To make media planning <span className='text-primary-purple'>simple, clear, and fast.</span>
+								To make media buying <span className='text-primary-purple'>simple, clear, and fast.</span>
 							</p>
 							<p className='mt-6 max-w-2xl text-lg leading-relaxed text-gray-600'>
 								We do this by putting accurate media information, rates, and contacts in one
@@ -197,8 +197,8 @@ export default async function AboutPage() {
 			{/* Who it's for */}
 			<section className='bg-light-gray px-6 py-20 md:py-28'>
 				<div className='mx-auto max-w-7xl'>
-					<SectionHeading eyebrow='Who uses BUMA' title='Find. Compare. Plan.'>
-						Built for the people who turn a brief into a campaign.
+					<SectionHeading eyebrow='Who uses BUMA' title='Find. Compare. Book.'>
+						Built for the people who buy media and get campaigns on air.
 					</SectionHeading>
 					<ul className='grid gap-4 md:grid-cols-3 md:gap-6'>
 						{audiences.map((audience) => (

@@ -147,11 +147,11 @@ const Intro = () => (
 	<>
 		<p className='text-sm font-semibold text-primary-purple'>What we do</p>
 		<h2 className='mt-3 text-3xl font-bold leading-tight tracking-tight text-gray-950 md:text-5xl'>
-			Everything a planner needs, without the chase.
+			Everything a media buyer needs, without the chase.
 		</h2>
 		<p className='mt-5 max-w-md text-lg leading-relaxed text-gray-600'>
-			Media planners, buyers, and agencies use BUMA to find the right options, compare prices,
-			and plan campaigns faster.
+			Media buyers, agencies, and brands use BUMA to find the right options, compare prices,
+			and book campaigns faster.
 		</p>
 	</>
 );

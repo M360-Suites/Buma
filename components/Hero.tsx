@@ -2,11 +2,10 @@
 
 import { button } from "@/lib/button";
 import { hero1, hero2, hero3, hero4, hero5 } from "@/assets";
-import { useCallback, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import RotatingWords from "@/components/home/RotatingWords";
 
 const slides = [
 	{ text: "Radio Stations", image: hero4 },
@@ -15,18 +14,17 @@ const slides = [
 	{ text: "Billboards", image: hero1 },
 	{ text: "Influencers", image: hero2 },
 ];
-const words = slides.map((slide) => slide.text);
 
 const Hero = () => {
 	const [current, setCurrent] = useState(0);
-	// Bumped when a dot is clicked so RotatingWords restarts on that word.
-	const [jump, setJump] = useState({ key: 0, index: 0 });
-	const handleChange = useCallback((index: number) => setCurrent(index), []);
 
-	const goTo = (index: number) => {
-		setCurrent(index);
-		setJump((prev) => ({ key: prev.key + 1, index }));
-	};
+	// Advance the background every few seconds; clicking a dot restarts the timer.
+	useEffect(() => {
+		const timer = setTimeout(() => setCurrent((index) => (index + 1) % slides.length), 5000);
+		return () => clearTimeout(timer);
+	}, [current]);
+
+	const goTo = (index: number) => setCurrent(index);
 
 	// The hero fills the screen below the sticky navbar (64px mobile, 72px desktop);
 	// dvh follows mobile browser toolbars as they show and hide.
@@ -55,16 +53,8 @@ const Hero = () => {
 			<div className='mx-auto w-full max-w-7xl px-6 pb-8 pt-28 md:pb-10'>
 				<div className='max-w-4xl space-y-6'>
 					<h1 className='text-[2.6rem] font-bold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-[4.25rem]'>
-						Book{" "}
-						<RotatingWords
-							key={jump.key}
-							words={words}
-							startIndex={jump.index}
-							onChange={handleChange}
-							className='text-primary-purple-light'
-						/>
-						<br />
-						across Nigeria, in one place.
+						E-media buying in Africa,{" "}
+						<span className='text-primary-purple-light'>all in one place.</span>
 					</h1>
 
 					<p className='max-w-xl text-base leading-relaxed text-gray-200 sm:text-lg md:text-xl'>
