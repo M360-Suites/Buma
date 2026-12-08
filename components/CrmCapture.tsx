@@ -6,9 +6,12 @@ import { useSyncExternalStore } from "react";
 /**
  * Loads the CRM lead-capture script once. It listens for submits on the forms
  * matched by `data-selector` and posts their fields to the CRM.
- * See CRM → Settings → Lead capture for the key.
+ * The key is the public lead-capture key from CRM → Settings → Lead capture;
+ * it is meant to ship in client code.
  */
 export const CRM_FORM_SELECTOR = "#checkout-form, #contact-form";
+const CRM_CAPTURE_KEY = "pk_live_2badabf8308d59a010e1a64e5f4aeaf6391a38b0133a293c";
+const CRM_ENDPOINT = "https://crm-vertical-saas.onrender.com/api/v1/public/leads/inbound";
 
 type Status = "loading" | "ready" | "error";
 let status: Status = "loading";
@@ -18,8 +21,6 @@ const setStatus = (next: Status) => {
 	listeners.forEach((listener) => listener());
 };
 
-const hasKey = Boolean(process.env.NEXT_PUBLIC_CRM_CAPTURE_KEY);
-
 export const useCrmCaptureStatus = (): Status =>
 	useSyncExternalStore(
 		(listener) => {
@@ -28,32 +29,22 @@ export const useCrmCaptureStatus = (): Status =>
 				listeners.delete(listener);
 			};
 		},
-		() => (hasKey ? status : "error"),
+		() => status,
 		() => "loading",
 	);
 
-const CrmCapture = () => {
-	const key = process.env.NEXT_PUBLIC_CRM_CAPTURE_KEY;
-
-	if (!key) {
-		if (process.env.NODE_ENV !== "production") {
-			console.warn("[CrmCapture] NEXT_PUBLIC_CRM_CAPTURE_KEY is not set; forms will not reach the CRM.");
-		}
-		return null;
-	}
-
-	return (
-		<Script
-			src='https://app.crm360online.com/capture.js'
-			strategy='afterInteractive'
-			data-key={key}
-			data-selector={CRM_FORM_SELECTOR}
-			data-tags='buma'
-			data-debug={process.env.NODE_ENV === "development" ? "true" : "false"}
-			onReady={() => setStatus("ready")}
-			onError={() => setStatus("error")}
-		/>
-	);
-};
+const CrmCapture = () => (
+	<Script
+		src='https://app.crm360online.com/capture.js'
+		strategy='afterInteractive'
+		data-endpoint={CRM_ENDPOINT}
+		data-key={CRM_CAPTURE_KEY}
+		data-selector={CRM_FORM_SELECTOR}
+		data-tags='buma'
+		data-debug={process.env.NODE_ENV === "development" ? "true" : "false"}
+		onReady={() => setStatus("ready")}
+		onError={() => setStatus("error")}
+	/>
+);
 
 export default CrmCapture;
