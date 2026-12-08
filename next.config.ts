@@ -1,15 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-	// eslint: {
-	// 	ignoreDuringBuilds: true,
-	// },
-	typescript: {
-		ignoreBuildErrors: true,
-	},
 	images: {
-		unoptimized: true,
-		domains: ["cdn.sanity.io"],
+		remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+	},
+	async redirects() {
+		return [
+			{ source: "/news", destination: "/pr", permanent: true },
+			{ source: "/spaces", destination: "/categories", permanent: true },
+		];
 	},
 };
 

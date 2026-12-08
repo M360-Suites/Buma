@@ -1,137 +1,106 @@
 "use client";
-import { ba3, hero1, hero2, hero3, hero4, hero5 } from "@/assets";
-import { useState, useEffect } from "react";
+
+import { button } from "@/lib/button";
+import { hero1, hero2, hero3, hero4, hero5 } from "@/assets";
+import { useCallback, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Icon } from "@iconify/react";
+import RotatingWords from "@/components/home/RotatingWords";
+
+const slides = [
+	{ text: "Radio Stations", image: hero4 },
+	{ text: "TV Channels", image: hero5 },
+	{ text: "PR & News Media", image: hero3 },
+	{ text: "Billboards", image: hero1 },
+	{ text: "Influencers", image: hero2 },
+];
+const words = slides.map((slide) => slide.text);
 
 const Hero = () => {
-	const [currentTextIndex, setCurrentTextIndex] = useState(0);
-	const [fade, setFade] = useState(true);
+	const [current, setCurrent] = useState(0);
+	// Bumped when a dot is clicked so RotatingWords restarts on that word.
+	const [jump, setJump] = useState({ key: 0, index: 0 });
+	const handleChange = useCallback((index: number) => setCurrent(index), []);
 
-	const heroTexts = [
-		{ text: "Radio Stations", image: hero4 },
-		{ text: "TV Channels", image: hero5 },
-		{ text: "PR and Media", image: hero3 },
-		{ text: "Billboards", image: hero1 },
-		{ text: "Influencer Marketing", image: hero2 },
-	];
+	const goTo = (index: number) => {
+		setCurrent(index);
+		setJump((prev) => ({ key: prev.key + 1, index }));
+	};
 
-	useEffect(() => {
-		const interval = setInterval(() => {
-			setFade(false); // Start fading out
-			setTimeout(() => {
-				setCurrentTextIndex((prevIndex) =>
-					prevIndex === heroTexts.length - 1 ? 0 : prevIndex + 1,
-				);
-				setFade(true); // Start fading in
-			}, 1000); // Wait for the fade out to complete (0.5s)
-		}, 4000); // Change text every 3.5 seconds
-
-		return () => clearInterval(interval);
-	}, []);
-
+	// The hero fills the screen below the sticky navbar (64px mobile, 72px desktop);
+	// dvh follows mobile browser toolbars as they show and hide.
 	return (
-		<section className='relative w-full h-[600px] md:h-[750px] overflow-hidden flex items-center'>
-			{heroTexts.map((item, index) => (
+		<section className='relative isolate flex h-[calc(100dvh-4rem)] min-h-[560px] w-full items-end overflow-hidden lg:h-[calc(100dvh-4.5rem)]'>
+			{slides.map((slide, index) => (
 				<div
-					key={index}
-					className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-						index === currentTextIndex ? "opacity-100" : "opacity-0"
+					key={slide.text}
+					className={`absolute inset-0 -z-20 transition-opacity duration-1000 ease-in-out ${
+						index === current ? "opacity-100" : "opacity-0"
 					}`}
-					style={{ zIndex: -2 }}
 				>
 					<Image
-						src={item.image}
-						alt={`${item.text} Background`}
+						src={slide.image}
+						alt=''
 						priority={index === 0}
 						fill
+						sizes='100vw'
 						className='object-cover object-center'
 						placeholder='blur'
 					/>
 				</div>
 			))}
+			<div className='absolute inset-0 -z-10 bg-black/65' />
 
-			{/* Dark Overlay */}
-			<div
-				className='absolute inset-0 bg-black/60'
-				style={{ zIndex: -1 }}
-			/>
-
-			<div className='relative z-10 w-full max-w-7xl px-6 mx-auto'>
-				<div className='max-w-3xl space-y-8 text-left'>
-					{/* Small Brand Label */}
-					<p className='text-sm md:text-base font-bold text-gray-300 uppercase tracking-widest mb-2 animate-fadeIn'>
-						BUMA
-					</p>
-
-					{/* Main Headline */}
-					<h1 className='text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-white drop-shadow-lg'>
-						Find the Perfect <br />
-						<span
-							className={`inline-block transition-all duration-500 transform ${
-								fade
-									? "opacity-100 translate-y-0 scale-100"
-									: "opacity-0 translate-y-4 scale-95"
-							}`}
-							style={{ color: indexToColor(currentTextIndex) }}
-						>
-							{heroTexts[currentTextIndex].text}
-						</span>
+			<div className='mx-auto w-full max-w-7xl px-6 pb-8 pt-28 md:pb-10'>
+				<div className='max-w-4xl space-y-6'>
+					<h1 className='text-[2.6rem] font-bold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-[4.25rem]'>
+						Book{" "}
+						<RotatingWords
+							key={jump.key}
+							words={words}
+							startIndex={jump.index}
+							onChange={handleChange}
+							className='text-primary-purple-light'
+						/>
 						<br />
-						for Your Brand
+						across Nigeria, in one place.
 					</h1>
 
-					{/* Subtext */}
-					<p className='text-lg md:text-xl text-gray-200 font-medium max-w-xl leading-relaxed'>
-						Tell us what you need. We handle everything, from finding
-						the right media channel to delivering results for your
-						campaign.
+					<p className='max-w-xl text-base leading-relaxed text-gray-200 sm:text-lg md:text-xl'>
+						Compare live rate cards for billboards, radio, TV, PR and creators. Add what you
+						need to your cart and we&apos;ll confirm and book it for you.
 					</p>
 
-					{/* Buttons */}
-					<div
-						className='flex flex-wrap items-center gap-4 pt-4 animate-fadeIn'
-						style={{ animationDelay: "0.2s" }}
-					>
+					{/* Mobile: two equal full-width buttons stacked; from sm up, side by side. */}
+					<div className='grid grid-cols-1 gap-3 pt-2 sm:flex sm:items-center sm:gap-4'>
+						<Link
+							href='/categories'
+							className={button({ variant: "primary", size: "lg" })}
+						>
+							Browse media
+							<Icon icon='mdi:chevron-right' className='h-5 w-5' />
+						</Link>
 						<a
-							href='https://wa.me/2347040925563'
-							target='_blank'
-							rel='noopener noreferrer'
-							className='flex items-center gap-2 px-8 py-4 text-base font-bold text-white bg-[#25D366] rounded-lg hover:bg-[#20bd5a] transition-all shadow-lg hover:shadow-xl hover:-translate-y-1'
+							href='#how-it-works'
+							className={button({ variant: "outlineOnDark", size: "lg" })}
 						>
-							<Icon icon='mdi:whatsapp' className='w-6 h-6' />
-							Chat with Us on WhatsApp
+							How it works
+							<Icon icon='mdi:chevron-down' className='h-5 w-5' />
 						</a>
-						{/* <a
-							href='#'
-							className='flex items-center gap-2 px-8 py-4 text-base font-bold text-white border border-white/30 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-all shadow-lg hover:-translate-y-1'
-						>
-							<Icon
-								icon='mdi:credit-card-outline'
-								className='w-6 h-6'
-							/>
-							Pay Online
-						</a> */}
 					</div>
 
-					{/* Pagination Indicators */}
-					<div className='flex items-center gap-3 pt-8'>
-						{heroTexts.map((_, idx) => (
+					<div className='flex items-center gap-3 pt-4'>
+						{slides.map((slide, index) => (
 							<button
-								key={idx}
-								onClick={() => {
-									setFade(false);
-									setTimeout(() => {
-										setCurrentTextIndex(idx);
-										setFade(true);
-									}, 300);
-								}}
+								key={slide.text}
+								type='button'
+								onClick={() => goTo(index)}
 								className={`h-1.5 rounded-full transition-all duration-300 ${
-									idx === currentTextIndex
-										? "w-8 bg-primary-purple"
-										: "w-2 bg-gray-500 hover:bg-gray-400"
+									index === current ? "w-8 bg-white" : "w-2 bg-white/40 hover:bg-white/70"
 								}`}
-								aria-label={`Go to slide ${idx + 1}`}
+								aria-label={`Show ${slide.text}`}
+								aria-current={index === current}
 							/>
 						))}
 					</div>
@@ -139,18 +108,6 @@ const Hero = () => {
 			</div>
 		</section>
 	);
-};
-
-// Helper for dynamic colors
-const indexToColor = (index: number) => {
-	const colors = [
-		"#A855F7", // Purple (Radio)
-		"#E11D48", // Pink (TV)
-		"#3B82F6", // Blue (PR)
-		"#F97316", // Orange (Billboards)
-		"#10B981", // Emerald (Influencer)
-	];
-	return colors[index % colors.length];
 };
 
 export default Hero;

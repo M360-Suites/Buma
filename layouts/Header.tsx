@@ -1,12 +1,44 @@
 "use client";
+import { button } from "@/lib/button";
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useCart } from "@/components/cart/CartProvider";
+import { cartCount } from "@/lib/cart";
 import { headerLinks, categoryData } from "../utils/navigation";
-import { logo } from "../assets/index";
+import { logoCropped } from "../assets/index";
 import Link from "next/link";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
 
 type CategoryKey = keyof typeof categoryData;
+
+const categoryHrefs = Object.values(categoryData).map((category) => category.href);
+
+const matches = (pathname: string, href: string) =>
+	href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+const CartLink = ({ count, onClick }: { count: number; onClick?: () => void }) => {
+	const pathname = usePathname();
+	const active = matches(pathname, "/cart");
+	return (
+		<Link
+			href='/cart'
+			onClick={onClick}
+			aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
+			aria-current={active ? "page" : undefined}
+			className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 ${
+				active ? "bg-accent-purple text-primary-purple" : "text-gray-700 hover:bg-gray-100"
+			}`}
+		>
+			<Icon icon='mdi:cart-outline' className='h-6 w-6' />
+			{count > 0 && (
+				<span className='absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-purple px-1 text-[11px] font-bold text-white'>
+					{count > 99 ? "99+" : count}
+				</span>
+			)}
+		</Link>
+	);
+};
 
 const Header = () => {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -15,6 +47,39 @@ const Header = () => {
 	const [isMobileCategoryOpen, setIsMobileCategoryOpen] =
 		useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const pathname = usePathname();
+	const { items } = useCart();
+	const itemCount = cartCount(items);
+
+	const isLinkActive = (link: { link: string; type?: string }) =>
+		link.type === "dropdown"
+			? categoryHrefs.some((href) => matches(pathname, href))
+			: matches(pathname, link.link);
+
+	// While the drawer is open: lock page scroll and close on Escape.
+	useEffect(() => {
+		if (!isMobileMenuOpen) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setIsMobileMenuOpen(false);
+				setIsMobileCategoryOpen(false);
+			}
+		};
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		window.addEventListener("keydown", onKey);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [isMobileMenuOpen]);
+
+	// Close menus after navigating.
+	useEffect(() => {
+		setIsDropdownOpen(false);
+		setIsMobileMenuOpen(false);
+		setIsMobileCategoryOpen(false);
+	}, [pathname]);
 
 	const toggleMobileMenu = () => {
 		setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -43,15 +108,16 @@ const Header = () => {
 	}, []);
 
 	return (
-		<header className='sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm'>
-			<div className='flex h-[80px] md:h-[100px] items-center justify-between px-4 max-w-8xl mx-auto lg:px-6 relative'>
+		<>
+		<header className='sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur-md'>
+			<div className='relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:h-[72px] lg:px-6'>
 				{/* Logo */}
-				<div className='cursor-pointer flex-shrink-0 py-3'>
+				<div className='flex-shrink-0'>
 					<Link href='/' onClick={closeMobileMenu}>
 						<Image
-							className='w-[160px] md:w-[200px] h-auto object-contain'
-							src={logo}
-							alt='Logo'
+							className='h-9 w-auto lg:h-10'
+							src={logoCropped}
+							alt='BUMA home'
 							priority
 						/>
 					</Link>
@@ -59,7 +125,7 @@ const Header = () => {
 
 				{/* Desktop Navigation */}
 				<nav className='hidden lg:flex' ref={dropdownRef}>
-					<ul className='flex items-center gap-8 xl:gap-10'>
+					<ul className='flex items-center gap-1'>
 						{headerLinks.map((link, index) => (
 							<li key={index} className='group'>
 								{link.type === "dropdown" ? (
@@ -69,7 +135,8 @@ const Header = () => {
 										onMouseLeave={() => setIsDropdownOpen(false)}
 									>
 										<button
-											className={`flex items-center gap-1 py-4 text-base font-medium transition-colors duration-200 ${isDropdownOpen ? "text-primary-purple" : "text-gray-700 hover:text-primary-purple"}`}
+											aria-expanded={isDropdownOpen}
+											className={`relative after:absolute after:inset-x-3 after:-bottom-[3px] after:h-0.5 after:rounded-full after:bg-primary-purple after:transition-transform after:duration-300 flex items-center gap-1 px-3 py-2 text-[15px] font-medium transition-colors duration-200 ${isLinkActive(link) ? "text-primary-purple after:scale-x-100" : isDropdownOpen ? "text-gray-950 after:scale-x-0" : "text-gray-600 after:scale-x-0 hover:text-gray-950"}`}
 											onClick={() =>
 												setIsDropdownOpen(!isDropdownOpen)
 											}
@@ -83,24 +150,26 @@ const Header = () => {
 
 										{/* Simple Dropdown Menu */}
 										<div
-											className={`absolute top-full left-0 w-64 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-200 origin-top z-50 ${
+											className={`absolute top-full left-0 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-200 origin-top z-50 ${
 												isDropdownOpen
 													? "opacity-100 scale-100 visible translate-y-0"
 													: "opacity-0 scale-95 invisible -translate-y-2"
 											}`}
 										>
-											<div className='py-2'>
+											<div className='space-y-0.5 p-2'>
 												{(
 													Object.keys(categoryData) as CategoryKey[]
 												).map((category) => {
 													const info = categoryData[category];
 													const href = info.comingSoon ? "#" : info.href;
+													const active = !info.comingSoon && matches(pathname, info.href);
 
 													return (
 														<Link
 															key={category}
 															href={href}
-															className={`block px-4 py-3 hover:bg-gray-50 flex items-center justify-between group/item transition-colors ${info.comingSoon ? "cursor-not-allowed opacity-70" : ""}`}
+															aria-current={active ? "page" : undefined}
+															className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 group/item transition-colors ${active ? "bg-accent-purple" : "hover:bg-gray-50"} ${info.comingSoon ? "cursor-not-allowed opacity-70" : ""}`}
 														>
 															<div className='flex flex-col'>
 																<span className='flex items-center gap-2'>
@@ -109,12 +178,12 @@ const Header = () => {
 																		className={`h-4 w-4 ${info.comingSoon ? "text-gray-400" : "text-primary-purple"}`}
 																	/>
 																	<span
-																		className={`text-sm font-medium ${info.comingSoon ? "text-gray-500" : "text-gray-700 group-hover/item:text-primary-purple"}`}
+																		className={`text-sm font-medium ${info.comingSoon ? "text-gray-500" : active ? "text-primary-purple" : "text-gray-700 group-hover/item:text-primary-purple"}`}
 																	>
 																		{info.title}
 																	</span>
 																</span>
-																<span className='text-[10px] text-gray-400 line-clamp-1'>
+																<span className='mt-0.5 pl-6 text-xs text-gray-500 line-clamp-1'>
 																	{info.description}
 																</span>
 															</div>
@@ -132,7 +201,12 @@ const Header = () => {
 								) : (
 									<Link
 										href={link.link}
-										className='block py-4 text-base font-medium text-gray-700 hover:text-primary-purple transition-colors duration-200'
+										aria-current={isLinkActive(link) ? "page" : undefined}
+										className={`relative after:absolute after:inset-x-3 after:-bottom-[3px] after:h-0.5 after:rounded-full after:bg-primary-purple after:transition-transform after:duration-300 block px-3 py-2 text-[15px] font-medium transition-colors duration-200 ${
+											isLinkActive(link)
+												? "text-primary-purple after:scale-x-100"
+												: "text-gray-600 after:scale-x-0 hover:text-gray-950"
+										}`}
 									>
 										{link.title}
 									</Link>
@@ -143,15 +217,19 @@ const Header = () => {
 				</nav>
 
 				{/* Desktop CTA Button */}
-				<div className='hidden lg:block pl-6'>
-					<Link href='/contact'>
-						<button className='py-3 px-6 rounded-full bg-primary-purple text-white hover:bg-primary-purple-dark text-sm font-bold shadow-lg shadow-primary-purple/30 transition-all duration-200 transform hover:-translate-y-0.5'>
-							Book Consultation
-						</button>
+				<div className='hidden items-center gap-3 lg:flex'>
+					<CartLink count={itemCount} />
+					<Link
+						href='/contact'
+						className={button({ variant: "primary", size: "md" })}
+					>
+						Book Consultation
 					</Link>
 				</div>
 
-				{/* Mobile Menu Button */}
+				{/* Mobile: cart + menu button */}
+				<div className='flex items-center gap-1 lg:hidden'>
+				<CartLink count={itemCount} />
 				<button
 					className='lg:hidden p-2 -mr-2 rounded-md hover:bg-gray-100 transition-colors duration-200 text-gray-600'
 					onClick={toggleMobileMenu}
@@ -163,9 +241,13 @@ const Header = () => {
 						className='w-7 h-7'
 					/>
 				</button>
+				</div>
 			</div>
 
-			{/* Smooth Overlay Fix */}
+		</header>
+
+			{/* Overlay + drawer live outside <header>: its backdrop-filter would
+			    otherwise become the containing block for these fixed elements. */}
 			<div
 				className={`fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden z-40 ${
 					isMobileMenuOpen
@@ -212,9 +294,10 @@ const Header = () => {
 														!isMobileCategoryOpen,
 													)
 												}
+												aria-expanded={isMobileCategoryOpen}
 												className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-base font-medium transition-colors ${
-													isMobileCategoryOpen
-														? "bg-primary-purple/5 text-primary-purple"
+													isLinkActive(link)
+														? "text-primary-purple"
 														: "text-gray-700 hover:bg-gray-50"
 												}`}
 											>
@@ -239,16 +322,20 @@ const Header = () => {
 													).map((cat) => {
 														const info = categoryData[cat];
 														const href = info.comingSoon ? "#" : info.href;
+														const active = !info.comingSoon && matches(pathname, info.href);
 
 														return (
 															<Link
 																key={cat}
 																href={href}
 																onClick={closeMobileMenu}
+																aria-current={active ? "page" : undefined}
 																className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-md ${
 																	info.comingSoon
 																		? "text-gray-400 cursor-not-allowed"
-																		: "text-gray-600 hover:bg-white hover:text-primary-purple hover:shadow-sm"
+																		: active
+																			? "bg-white text-primary-purple shadow-sm"
+																			: "text-gray-600 hover:bg-white hover:text-primary-purple hover:shadow-sm"
 																}`}
 															>
 																<span className='flex items-center gap-2'>
@@ -273,7 +360,12 @@ const Header = () => {
 										<Link
 											href={link.link}
 											onClick={closeMobileMenu}
-											className='block px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-purple rounded-lg transition-colors'
+											aria-current={isLinkActive(link) ? "page" : undefined}
+											className={`block rounded-lg px-4 py-3 text-base font-medium transition-colors ${
+												isLinkActive(link)
+													? "border-l-2 border-primary-purple text-primary-purple"
+													: "text-gray-700 hover:bg-gray-50"
+											}`}
 										>
 											{link.title}
 										</Link>
@@ -287,7 +379,7 @@ const Header = () => {
 					<div className='p-4 mt-auto border-t border-gray-100'>
 						<Link href='/contact'>
 							<button
-								className='w-full py-3.5 px-6 rounded-xl text-center bg-primary-purple text-white font-bold shadow-lg shadow-primary-purple/20 hover:bg-primary-purple-dark transition-all duration-200 active:scale-95'
+								className={button({ variant: "primary", size: "lg", className: "w-full" })}
 								onClick={closeMobileMenu}
 							>
 								Book Consultation
@@ -296,7 +388,7 @@ const Header = () => {
 					</div>
 				</div>
 			</div>
-		</header>
+		</>
 	);
 };
 

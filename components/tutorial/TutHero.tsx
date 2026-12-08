@@ -1,3 +1,4 @@
+import { button } from "@/lib/button";
 import { footBg } from "@/assets";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,11 +21,11 @@ const TutHero = () => {
 
 				{/* Buttons */}
 				<div className='flex flex-col sm:flex-row gap-4 justify-center md:justify-start'>
-					<button className='cursor-pointer bg-primary-purple text-white px-6 py-3 rounded-xl font-medium hover:bg-primary-purple/90 transition'>
+					<button className={button({ variant: "primary", size: "md" })}>
 						List Space
 					</button>
 				<Link href={'/spaces'}>
-				 	<button className='cursor-pointer border border-primary-purple text-primary-purple px-6 py-3 rounded-xl font-medium hover:bg-primary-purple/10 transition'>
+				 	<button className={button({ variant: "outline", size: "md" })}>
  						Browse Space
  					</button>
 				</Link>

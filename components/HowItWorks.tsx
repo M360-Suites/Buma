@@ -1,76 +1,76 @@
-"use client";
+import { button } from "@/lib/button";
+import Link from "next/link";
 import { Icon } from "@iconify/react";
 
 const steps = [
 	{
-		title: "Browse Categories",
+		title: "Browse & compare",
 		description:
-			"Explore OOH, Radio, PR, TV, and Influencer options across Africa.",
+			"Search billboards, radio, TV, PR outlets and creators, and compare their current rate cards side by side.",
 		icon: "mdi:magnify",
 	},
 	{
-		title: "Tell Us What You Need",
+		title: "Add to your cart",
 		description:
-			"Chat with our team on WhatsApp or pay directly online. We'll gather your campaign requirements.",
-		icon: "mdi:message-text-outline",
+			"Pick the exact lines you want, like a prime-time radio belt or a front-page position, and set quantities.",
+		icon: "mdi:cart-outline",
 	},
 	{
-		title: "Buma Handles Everything",
+		title: "Send your request",
 		description:
-			"We negotiate with vendors, confirm availability, and manage the booking on your behalf.",
-		icon: "mdi:cogs",
-	},
-	{
-		title: "Your Campaign Goes Live",
-		description:
-			"We deliver feedback and campaign confirmation directly to you. Sit back and watch your brand grow.",
-		icon: "mdi:rocket-launch-outline",
+			"Share your details and timeline. We confirm availability and final pricing, then book it for you.",
+		icon: "mdi:send-outline",
 	},
 ];
 
-const HowItWorks = () => {
-	return (
-		<section className='py-20 px-6 bg-gray-50'>
-			<div className='max-w-7xl mx-auto'>
-				<div className='text-center mb-16'>
-					<span className='text-primary-purple font-bold tracking-wider uppercase text-sm'>
-						Simple Process
-					</span>
-					<h2 className='text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-4'>
-						How It Works
+const HowItWorks = () => (
+	<section id='how-it-works' className='scroll-mt-20 bg-white px-6 py-20 md:py-28'>
+		<div className='mx-auto max-w-7xl'>
+			<div className='flex flex-col gap-6 md:flex-row md:items-end md:justify-between'>
+				<div className='max-w-2xl'>
+					<p className='text-sm font-semibold text-primary-purple'>How it works</p>
+					<h2 className='mt-3 text-3xl font-bold leading-tight tracking-tight text-gray-950 md:text-5xl'>
+						From brief to booked in three steps.
 					</h2>
 				</div>
-
-				<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative'>
-					{/* Connector Line (Desktop) - Adjusted for 4 columns */}
-					<div className='hidden lg:block absolute top-12 left-[12%] right-[12%] h-0.5 bg-gray-200 -z-10 border-t-2 border-dashed border-gray-300' />
-
-					{steps.map((step, index) => (
-						<div
-							key={index}
-							className='flex flex-col items-center text-center group'
-						>
-							<div className='w-24 h-24 rounded-full bg-white border-4 border-gray-100 shadow-sm flex items-center justify-center mb-6 group-hover:border-primary-purple/30 group-hover:scale-110 transition-all duration-300 relative z-10'>
-								<div className='w-16 h-16 rounded-full bg-primary-purple/5 text-primary-purple flex items-center justify-center'>
-									<Icon icon={step.icon} className='w-8 h-8' />
-								</div>
-								<div className='absolute -top-2 -right-2 w-8 h-8 rounded-full bg-primary-purple text-white font-bold flex items-center justify-center text-sm border-2 border-white'>
-									{index + 1}
-								</div>
-							</div>
-
-							<h3 className='text-lg font-bold text-gray-900 mb-3'>
-								{step.title}
-							</h3>
-							<p className='text-gray-500 text-sm leading-relaxed max-w-[250px]'>
-								{step.description}
-							</p>
-						</div>
-					))}
-				</div>
+				<Link
+					href='/categories'
+					className={button({ variant: "primary", size: "lg", className: "w-full sm:w-auto" })}
+				>
+					Start browsing
+					<Icon icon='mdi:chevron-right' className='h-5 w-5' />
+				</Link>
 			</div>
-		</section>
-	);
-};
+
+			<ol className='mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6'>
+				{steps.map((step, index) => (
+					<li
+						key={step.title}
+						className='relative flex flex-col rounded-2xl border border-gray-200 bg-light-gray p-7 md:p-8'
+					>
+						<div className='flex items-center justify-between'>
+							<span className='flex h-12 w-12 items-center justify-center rounded-xl bg-white text-primary-purple shadow-sm ring-1 ring-gray-200'>
+								<Icon icon={step.icon} className='h-6 w-6' />
+							</span>
+							<span className='text-5xl font-bold tabular-nums leading-none text-gray-200'>
+								{String(index + 1).padStart(2, "0")}
+							</span>
+						</div>
+						<h3 className='mt-10 text-2xl font-bold text-gray-950'>{step.title}</h3>
+						<p className='mt-3 leading-relaxed text-gray-600'>{step.description}</p>
+						{index < steps.length - 1 && (
+							<span
+								aria-hidden
+								className='absolute -right-[1.15rem] top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 md:flex'
+							>
+								<Icon icon='mdi:chevron-right' className='h-5 w-5' />
+							</span>
+						)}
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+);
 
 export default HowItWorks;

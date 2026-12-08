@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
 import { bbill } from "@/assets";
 import BillboardModal from "../BillboardModal";
 import Hero from "../categories/Hero";
 import CategorySwitcher from "./CategorySwitcher";
-import { sanity } from "@/lib/sanity";
-import { GET_BILLBOARDS } from "@/lib/queries";
 import { Billboard } from "@/types/billboard";
+import AddToCartButton from "@/components/cart/AddToCartButton";
+import { billboardCartItem } from "@/components/BillboardModal";
 
 type FilterKey =
 	| "displayType"
@@ -67,23 +67,13 @@ const getSearchText = (billboard: Billboard) =>
 		.join(" ")
 		.toLowerCase();
 
-const BillboardSkeleton = () => (
-	<div className='overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm'>
-		<div className='h-56 animate-pulse bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100' />
-		<div className='space-y-4 p-5'>
-			<div className='h-4 w-3/4 animate-pulse rounded bg-gray-200' />
-			<div className='h-3 w-1/2 animate-pulse rounded bg-gray-100' />
-			<div className='grid grid-cols-2 gap-3'>
-				<div className='h-10 animate-pulse rounded-xl bg-gray-100' />
-				<div className='h-10 animate-pulse rounded-xl bg-gray-100' />
-			</div>
-			<div className='h-11 animate-pulse rounded-xl bg-gray-200' />
-		</div>
-	</div>
-);
-
-const Body = () => {
-	const [billboards, setBillboards] = useState<Billboard[]>([]);
+const Body = ({
+	billboards,
+	error,
+}: {
+	billboards: Billboard[];
+	error?: string;
+}) => {
 	const [selectedBillboard, setSelectedBillboard] =
 		useState<Billboard | null>(null);
 	const [searchQuery, setSearchQuery] = useState("");
@@ -96,25 +86,6 @@ const Body = () => {
 		country: [],
 		cityState: [],
 	});
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState("");
-
-	useEffect(() => {
-		const fetchData = async () => {
-			try {
-				setIsLoading(true);
-				const data = await sanity.fetch<Billboard[]>(GET_BILLBOARDS);
-				setBillboards(data || []);
-			} catch (fetchError) {
-				console.error(fetchError);
-				setError("We could not load billboard inventory right now.");
-			} finally {
-				setIsLoading(false);
-			}
-		};
-
-		fetchData();
-	}, []);
 
 	const filterOptions = useMemo(() => {
 		const optionMap: Record<FilterKey, string[]> = {
@@ -201,7 +172,7 @@ const Body = () => {
 			<CategorySwitcher activeHref='/categories' />
 
 			<main className='mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[300px_1fr] lg:px-6'>
-				<aside className='h-fit rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:sticky lg:top-28'>
+				<aside className='h-fit rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:sticky lg:top-24'>
 					<div className='mb-5 flex items-center justify-between gap-3'>
 						<div>
 							<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary-purple'>
@@ -241,7 +212,7 @@ const Body = () => {
 					<div className='space-y-6'>
 						{(Object.keys(filterLabels) as FilterKey[]).map((key) => {
 							const options = filterOptions[key];
-							if (!isLoading && !options.length) return null;
+							if (!options.length) return null;
 
 							return (
 								<section key={key}>
@@ -249,14 +220,7 @@ const Body = () => {
 										{filterLabels[key]}
 									</h3>
 									<div className='space-y-2'>
-										{isLoading
-											? Array.from({ length: 4 }).map((_, index) => (
-													<div
-														key={index}
-														className='h-5 animate-pulse rounded bg-gray-100'
-													/>
-												))
-											: options.map((option) => (
+										{options.map((option) => (
 													<label
 														key={option}
 														className='flex cursor-pointer items-center gap-3 text-sm text-gray-700'
@@ -284,9 +248,7 @@ const Body = () => {
 								OOH Inventory
 							</p>
 							<h2 className='text-2xl font-bold text-gray-950'>
-								{isLoading
-									? "Loading billboards"
-									: `${filteredBillboards.length} billboard${
+								{`${filteredBillboards.length} billboard${
 											filteredBillboards.length === 1 ? "" : "s"
 										} found`}
 							</h2>
@@ -303,13 +265,7 @@ const Body = () => {
 						</div>
 					)}
 
-					{isLoading ? (
-						<div className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
-							{Array.from({ length: 6 }).map((_, index) => (
-								<BillboardSkeleton key={index} />
-							))}
-						</div>
-					) : filteredBillboards.length === 0 ? (
+					{filteredBillboards.length === 0 ? (
 						<div className='flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white p-8 text-center'>
 							<Icon
 								icon='mdi:map-search-outline'
@@ -327,12 +283,6 @@ const Body = () => {
 						<div className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
 							{filteredBillboards.map((billboard) => {
 								const imageSrc = billboard.image || bbill;
-								const message = encodeURIComponent(
-									`Hi, I'm interested in ${billboard.name} (${formatLabel(
-										billboard.displayType,
-									)} in ${formatLabel(billboard.cityState)})`,
-								);
-								const whatsappUrl = `https://wa.me/2347040925563?text=${message}`;
 
 								return (
 									<article
@@ -395,15 +345,12 @@ const Body = () => {
 												</div>
 											</div>
 
-											<a
-												href={whatsappUrl}
-												target='_blank'
-												rel='noopener noreferrer'
-												className='flex w-full items-center justify-center gap-2 rounded-xl bg-primary-purple px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-purple-dark'
-											>
-												<Icon icon='mdi:whatsapp' className='text-lg' />
-												Request this space
-											</a>
+											<div className='flex min-h-11 items-center justify-center'>
+												<AddToCartButton
+													item={billboardCartItem(billboard)}
+													variant='block'
+												/>
+											</div>
 										</div>
 									</article>
 								);

@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { bbill } from "@/assets";
 import { Billboard } from "@/types/billboard";
+import AddToCartButton from "@/components/cart/AddToCartButton";
+import { toCartItem } from "@/lib/cart";
 
 interface BillboardModalProps {
 	billboard: Billboard | null;
@@ -20,6 +23,22 @@ const formatLabel = (value?: string) => {
 		?.replace(/_/g, " ")
 		.replace(/\b\w/g, (char) => char.toUpperCase()) || value;
 };
+
+/** A billboard has one price, so it is a single cart line. */
+export const billboardCartItem = (billboard: Billboard) =>
+	toCartItem(
+		{
+			category: "ooh",
+			mediaId: billboard._id,
+			mediaName: billboard.name,
+			image: billboard.image,
+		},
+		"Billboard",
+		[formatLabel(billboard.displayType), formatLabel(billboard.cityState)]
+			.filter((part) => part !== "Not specified")
+			.join(" · ") || "Ad space",
+		billboard.pricing,
+	);
 
 const formatPrice = (billboard: Billboard) => {
 	const amount = billboard.pricing?.price ?? billboard.pricing?.basePrice ?? billboard.pricing?.priceWithMarkup;
@@ -169,6 +188,17 @@ const BillboardModal = ({ billboard, onClose }: BillboardModalProps) => {
 									</p>
 								</div>
 							</div>
+						</div>
+
+						<div className='flex flex-col items-center gap-3 sm:flex-row sm:justify-between'>
+							<AddToCartButton item={billboardCartItem(billboard)} variant='block' />
+							<Link
+								href='/cart'
+								className='inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary-purple hover:underline'
+							>
+								Go to cart
+								<Icon icon='mdi:chevron-right' className='h-4 w-4' />
+							</Link>
 						</div>
 					</div>
 				</div>

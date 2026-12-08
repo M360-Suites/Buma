@@ -1,95 +1,118 @@
-import { logo } from "@/assets";
-import { headerLinks } from "@/utils/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { Icon } from "@iconify/react";
+import { categoryData } from "@/utils/navigation";
 
-const Footer = () => {
-	return (
-		<footer className='bg-dark text-white py-12 px-6'>
-			<div className='max-w-7xl mx-auto'>
-				<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8'>
-					{/* Company Info Column */}
-					<div className='lg:col-span-2'>
-						<div className='mb-6'>
-							<Image width={200} alt='logo' src={logo} />
-							<p className='text-lg font-medium text-white mb-4'>
-								... Africa&apos;s No.1 Media Buying MarketPlace
-							</p>
-						</div>
-						<div className='text-sm leading-relaxed text-gray-300'>
-							<p className='mb-2'>
-								<span className='font-semibold'>BUMA</span> The
-								premier marketplace for advertising spaces. Connect
-								brands with the perfect locations for their campaigns.
-							</p>
-							<p>
-								Business is fragmented in Africa. programmatic
-								advertising hasn&apos;t been able to solve it. Enter buma,
-								the ultimate media place that aggregates media in
-								Africa from Radio, TV, PR and influencer marketing
-							</p>
-						</div>
-					</div>
+const columns: { title: string; links: { label: string; href: string }[] }[] = [
+	{
+		title: "Media",
+		links: Object.values(categoryData).map((category) => ({
+			label: category.title,
+			href: category.href,
+		})),
+	},
+	{
+		title: "Company",
+		links: [
+			{ label: "Home", href: "/" },
+			{ label: "About", href: "/about" },
+			{ label: "Blog", href: "/blog" },
+			{ label: "Contact", href: "/contact" },
+		],
+	},
+	{
+		title: "Support",
+		links: [
+			{ label: "How it works", href: "/tutorial" },
+			{ label: "Your cart", href: "/cart" },
+			{ label: "Book a consultation", href: "/contact" },
+		],
+	},
+];
 
-					{/* Navigation Links Column */}
-					<div className='flex gap-16'>
-						<div className='mb-6'>
-							<h3 className='text-lg font-medium mb-4'>Navigation</h3>
-							<ul className='space-y-3'>
-								{headerLinks.map((link, index) => (
-									<li key={index}>
+const contacts = [
+	{ icon: "mdi:email-outline", label: "business@mybuma.com", href: "mailto:business@mybuma.com" },
+	{ icon: "mdi:phone-outline", label: "+234 704 092 5563", href: "tel:+2347040925563" },
+	{ icon: "mdi:map-marker-outline", label: "Lagos, Nigeria" },
+];
+
+const Footer = () => (
+	<footer className='overflow-hidden border-t border-white/10 bg-dark px-6 pt-16 text-white md:pt-20'>
+		<div className='mx-auto max-w-7xl'>
+			<div className='grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-16'>
+				{/* Brand + contact */}
+				<div>
+					<p className='max-w-sm text-2xl font-bold leading-snug tracking-tight md:text-3xl'>
+						Africa&apos;s media buying marketplace.
+					</p>
+					<p className='mt-4 max-w-sm text-sm leading-relaxed text-gray-400'>
+						Billboards, radio, TV, PR and influencers with live rate cards, in one place.
+						Pick what you need and we book it for you.
+					</p>
+					<ul className='mt-8 space-y-3 text-sm'>
+						{contacts.map((contact) => (
+							<li key={contact.label} className='flex items-center gap-3 text-gray-300'>
+								<Icon icon={contact.icon} className='h-5 w-5 shrink-0 text-gray-500' />
+								{contact.href ? (
+									<a href={contact.href} className='transition-colors hover:text-white'>
+										{contact.label}
+									</a>
+								) : (
+									contact.label
+								)}
+							</li>
+						))}
+					</ul>
+				</div>
+
+				{/* Link columns */}
+				<nav aria-label='Footer' className='grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3'>
+					{columns.map((column) => (
+						<div key={column.title}>
+							<h3 className='text-xs font-semibold uppercase tracking-widest text-gray-500'>
+								{column.title}
+							</h3>
+							<ul className='mt-5 space-y-3'>
+								{column.links.map((link) => (
+									<li key={link.label}>
 										<Link
-											href={link.link}
-											className='text-gray-300 hover:text-primary-purple-light transition-colors duration-200 text-sm'
+											href={link.href}
+											className='text-sm text-gray-300 transition-colors hover:text-white'
 										>
-											{link.title}
+											{link.label}
 										</Link>
 									</li>
 								))}
 							</ul>
 						</div>
-
-						<div>
-							<h3 className='text-lg font-medium mb-4'>Support</h3>
-							<ul className='space-y-3'>
-								<li>
-									<a
-										href='#'
-										className='text-gray-300 hover:text-primary-purple-light transition-colors duration-200 text-sm'
-									>
-										Help Center
-									</a>
-								</li>
-								<li>
-									<a
-										href='#'
-										className='text-gray-300 hover:text-primary-purple-light transition-colors duration-200 text-sm'
-									>
-										FAQ
-									</a>
-								</li>
-								<li>
-									<a
-										href='#'
-										className='text-gray-300 hover:text-primary-purple-light transition-colors duration-200 text-sm'
-									>
-										Terms and Policies
-									</a>
-								</li>
-							</ul>
-						</div>
-					</div>
-				</div>
-
-				{/* Copyright */}
-				<div className='border-t border-gray-700 pt-6'>
-					<p className='text-center text-sm text-gray-400'>
-						Copyright © 2025 mybuma.com
-					</p>
-				</div>
+					))}
+				</nav>
 			</div>
-		</footer>
-	);
-};
+
+			{/* Bottom bar */}
+			<div className='mt-16 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between'>
+				<p>© {new Date().getFullYear()} Buma. All rights reserved.</p>
+				<p>mybuma.com</p>
+			</div>
+		</div>
+
+		{/* Brand wordmark: SVG text stretched to the full width at any screen size. */}
+		<svg
+			aria-hidden
+			viewBox='0 0 1000 218'
+			className='-mx-6 -mb-[3%] mt-8 block w-[calc(100%+3rem)] max-w-none select-none text-white/[0.07]'
+		>
+			<text
+				x='0'
+				y='210'
+				textLength='1000'
+				lengthAdjust='spacingAndGlyphs'
+				fill='currentColor'
+				style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 280, letterSpacing: "-0.04em" }}
+			>
+				BUMA
+			</text>
+		</svg>
+	</footer>
+);
 
 export default Footer;

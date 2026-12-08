@@ -1,7 +1,8 @@
 "use client";
+import { button } from "@/lib/button";
 import { useState, useEffect } from "react";
-import { urlFor, getCategories, getBlogPosts } from "@/utils/sanity";
-import { BlogPost, Category } from "@/utils/sanity";
+import { urlFor, getCategories, getBlogPosts } from "@/lib/blog";
+import { BlogPost, Category } from "@/lib/blog";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -322,7 +323,7 @@ const BlogPostsClient = () => {
 								<button
 									onClick={loadMorePosts}
 									disabled={loadingMore}
-									className='px-8 py-3.5 bg-white text-primary-purple border border-primary-purple rounded-full font-medium shadow-sm hover:bg-primary-purple hover:text-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-1'
+									className={button({ variant: "outline", size: "lg" })}
 								>
 									{loadingMore
 										? "Loading Articles..."

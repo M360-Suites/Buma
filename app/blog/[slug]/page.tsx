@@ -1,4 +1,4 @@
-import { getBlogPost, getRelatedPosts, urlFor } from "@/utils/sanity";
+import { getBlogPost, getRelatedPosts, urlFor } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import BlogPost from "./BlogPost";
@@ -74,7 +74,7 @@ const BlogPostPage = async ({ params }: BlogPostPageProps) => {
 			`Read ${post.title} on Buma Blog and learn strategies for business growth.`,
 		image: post.mainImage
 			? urlFor(post.mainImage).url()
-			: "https://www.mybuma.com/logo.png",
+			: "https://www.mybuma.com/buma.png",
 		author: {
 			"@type": "Person",
 			name: "Buma Team",
@@ -84,7 +84,7 @@ const BlogPostPage = async ({ params }: BlogPostPageProps) => {
 			name: "Buma",
 			logo: {
 				"@type": "ImageObject",
-				url: "https://www.mybuma.com/logo.png",
+				url: "https://www.mybuma.com/buma.png",
 			},
 		},
 		datePublished: post.publishedAt || new Date().toISOString(),

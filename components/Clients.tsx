@@ -1,58 +1,50 @@
-import {
-	mobil,
-	franem,
-	binance,
-	scm,
-	dewave,
-	bitget,
-	gpc,
-	maybrands,
-} from "@/assets";
+import { mobil, franem, binance, scm, dewave, bitget, gpc, maybrands } from "@/assets";
 import Image from "next/image";
 
-const Clients = () => {
-	const images = [
-		mobil,
-		maybrands,
-		franem,
-		binance,
-		scm,
-		dewave,
-		bitget,
-		gpc,
-	];
+// Heights are set per logo: some image files have a lot of built-in padding
+// (Mobil, Franemm, Binance) and some are very wide (Maybrands, SCM Capital).
+const logos = [
+	{ src: mobil, name: "Mobil", size: "h-20 md:h-24" },
+	{ src: maybrands, name: "Maybrands", size: "h-9 md:h-11" },
+	{ src: franem, name: "Franemm Industries", size: "h-20 md:h-24" },
+	{ src: binance, name: "Binance", size: "h-20 md:h-24" },
+	{ src: scm, name: "SCM Capital", size: "h-12 md:h-14" },
+	{ src: dewave, name: "De Wave", size: "h-14 md:h-16" },
+	{ src: bitget, name: "Bitget", size: "h-14 md:h-16" },
+	{ src: gpc, name: "GPC Energy and Logistics", size: "h-14 md:h-16" },
+];
 
-	return (
-		<div className='py-12 px-6 bg-gray-50'>
-			<div className='max-w-6xl mx-auto flex flex-col gap-8 items-center text-center'>
-				{/* Heading */}
-				<div className='max-w-2xl'>
-					<h2 className='text-2xl md:text-3xl font-bold text-gray-900'>
-						Trusted by advertisers & agencies worldwide
-					</h2>
-					<p className='text-gray-600 mt-2 text-sm md:text-base'>
-						Our platform powers campaigns across industries, from tech
-						giants to local businesses.
-					</p>
-				</div>
+const LogoSet = ({ hidden = false }: { hidden?: boolean }) => (
+	<ul className='flex shrink-0 items-center' aria-hidden={hidden || undefined}>
+		{logos.map((logo) => (
+			<li key={logo.name} className='shrink-0 px-7 md:px-10'>
+				<Image
+					src={logo.src}
+					alt={hidden ? "" : logo.name}
+					className={`${logo.size} w-auto max-w-none object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0`}
+					height={96}
+				/>
+			</li>
+		))}
+	</ul>
+);
 
-				{/* Logos Grid */}
-				<div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-8 items-center'>
-					{images.map((logo, i) => (
-						<div key={i} className='flex justify-center items-center'>
-							<Image
-								src={logo}
-								alt={`Client logo ${i + 1}`}
-								className='object-contain'
-								width={120}
-								height={60}
-							/>
-						</div>
-					))}
-				</div>
+/**
+ * Logo marquee: two identical sets side by side scroll left by exactly one set's
+ * width, so the loop is seamless. Pauses on hover; static for reduced motion.
+ */
+const Clients = () => (
+	<section className='border-b border-gray-200 bg-white py-12 md:py-14'>
+		<p className='px-6 text-center text-sm font-semibold uppercase tracking-widest text-gray-500'>
+			Trusted by advertisers and agencies
+		</p>
+		<div className='marquee-mask mt-8 overflow-hidden'>
+			<div className='animate-marquee flex w-max'>
+				<LogoSet />
+				<LogoSet hidden />
 			</div>
 		</div>
-	);
-};
+	</section>
+);
 
 export default Clients;

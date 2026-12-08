@@ -1,4 +1,5 @@
 "use client";
+import { button } from "@/lib/button";
 import { bbill } from "@/assets";
 import { Icon } from "@iconify/react";
 import Image from "next/image";
@@ -60,7 +61,7 @@ const Hero = ({ onSearch }: HeroProps) => {
 						<div className="flex w-full md:w-auto">
 							<button
 								onClick={handleSearch}
-								className="w-full bg-primary-purple text-white font-semibold px-6 py-3 rounded-xl hover:bg-primary-purple/90 transition-colors"
+								className={button({ variant: "primary", size: "md", className: "w-full" })}
 							>
 								Search
 							</button>

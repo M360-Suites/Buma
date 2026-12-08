@@ -1,3 +1,4 @@
+import { button } from "@/lib/button";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 
@@ -36,14 +37,14 @@ const CategoryWaitlist = ({
 			<div className='mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row'>
 				<Link
 					href='/contact'
-					className='inline-flex items-center justify-center gap-2 rounded-xl bg-primary-purple px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-purple-dark'
+					className={button({ variant: "primary", size: "md" })}
 				>
 					<Icon icon='mdi:message-text-outline' className='h-5 w-5' />
 					Request a quote
 				</Link>
 				<Link
 					href='/categories'
-					className='inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-800 transition hover:border-primary-purple hover:text-primary-purple'
+					className={button({ variant: "outline", size: "md" })}
 				>
 					<Icon icon='mdi:billboard' className='h-5 w-5' />
 					Browse billboards

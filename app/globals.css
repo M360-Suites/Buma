@@ -1,5 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 @import "tailwindcss";
+
+@theme inline {
+	--font-sans: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
+}
 
 @theme {
 	--color-primary-purple: #5936d2;
@@ -13,7 +16,7 @@
 }
 
 body {
-	font-family: "Inter", sans-serif;
+	font-family: var(--font-sans);
 	color: var(--color-text-body);
 	background-color: var(--color-light-gray);
 }
@@ -73,6 +76,131 @@ body {
 
 .animate-slideUp {
 	animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes blurIn {
+	from {
+		opacity: 0;
+		filter: blur(10px);
+		transform: translateY(0.3em);
+	}
+	to {
+		opacity: 1;
+		filter: blur(0);
+		transform: translateY(0);
+	}
+}
+
+@keyframes blurOut {
+	from {
+		opacity: 1;
+		filter: blur(0);
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		filter: blur(10px);
+		transform: translateY(-0.3em);
+	}
+}
+
+/* Each letter starts hidden (backwards fill) until its staggered delay runs. */
+.animate-blurIn {
+	animation: blurIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-blurOut {
+	animation: blurOut 0.5s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-blurIn,
+	.animate-blurOut {
+		animation-name: fadeOnly;
+		animation-duration: 0.3s;
+		animation-delay: 0s !important;
+	}
+	.animate-blurOut {
+		animation-direction: reverse;
+	}
+}
+
+@keyframes fadeOnly {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes marquee {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+.animate-marquee {
+	animation: marquee 40s linear infinite;
+}
+
+/* Pause while the pointer is over the strip; resumes on leave. */
+.marquee-mask:hover .animate-marquee {
+	animation-play-state: paused;
+}
+
+/* Fade logos in and out at the edges of the marquee. */
+.marquee-mask {
+	mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-marquee {
+		animation: none;
+	}
+}
+
+/* Scroll reveal: a card and its .reveal-child parts blur and slide in once
+   the card gets data-revealed="true". */
+.reveal {
+	opacity: 0;
+	translate: 0 48px;
+	transition:
+		opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+		translate 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+		border-color 0.5s,
+		box-shadow 0.5s;
+}
+.reveal[data-revealed="true"] {
+	opacity: 1;
+	translate: none;
+}
+.reveal .reveal-child {
+	opacity: 0;
+	filter: blur(8px);
+	transform: translateY(18px);
+	transition:
+		opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+		filter 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+		transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal[data-revealed="true"] .reveal-child {
+	opacity: 1;
+	filter: none;
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.reveal,
+	.reveal .reveal-child {
+		translate: none;
+		opacity: 1;
+		filter: none;
+		transform: none;
+		transition: none;
+	}
 }
 
 .animate-float {

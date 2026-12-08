@@ -1,7 +1,8 @@
+// The logo links home, so the navbar has no "Home" item.
 export const headerLinks = [
 	{
-		title: "Home",
-		link: "/",
+		title: "About",
+		link: "/about",
 	},
 	{
 		title: "Categories",
@@ -17,6 +18,7 @@ export const headerLinks = [
 		link: "/contact",
 	},
 ];
+
 
 export const categoryData = {
 	OOH: {

@@ -1,23 +1,26 @@
 "use client";
 
+import { button } from "@/lib/button";
 import { useState } from "react";
 import { Icon } from "@iconify/react";
-import Link from "next/link";
+import { useCrmCaptureStatus } from "@/components/CrmCapture";
+import CrmFallbackNotice from "@/components/CrmFallbackNotice";
+
+const emptyForm = {
+	first_name: "",
+	last_name: "",
+	email: "",
+	phone: "",
+	company: "",
+	interest: "Billboard / OOH",
+	budget: "",
+	details: "",
+};
 
 const ContactPage = () => {
-	const [formData, setFormData] = useState({
-		firstName: "",
-		lastName: "",
-		email: "",
-		phone: "",
-		company: "",
-		interest: "Billboard / OOH",
-		budget: "",
-		message: "",
-	});
-
-	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [formData, setFormData] = useState(emptyForm);
 	const [isSuccess, setIsSuccess] = useState(false);
+	const crmStatus = useCrmCaptureStatus();
 
 	const handleChange = (
 		e: React.ChangeEvent<
@@ -28,46 +31,21 @@ const ContactPage = () => {
 		setFormData((prev) => ({ ...prev, [name]: value }));
 	};
 
-	const handleSubmit = async (e: React.FormEvent) => {
+	// The CRM capture script reads this form's fields (including the hidden
+	// `message` below) before this handler runs.
+	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		setIsSubmitting(true);
-
-		// Simulate API call
-		await new Promise((resolve) => setTimeout(resolve, 1500));
-
-		// Construct WhatsApp message
-		const text = `*New Inquiry from Website*
-		
-*Name:* ${formData.firstName} ${formData.lastName}
-*Email:* ${formData.email}
-*Phone:* ${formData.phone}
-*Company:* ${formData.company}
-*Interest:* ${formData.interest}
-*Budget:* ${formData.budget}
-
-*Message:*
-${formData.message}`;
-
-		const whatsappUrl = `https://wa.me/2348064968725?text=${encodeURIComponent(
-			text,
-		)}`;
-
-		// Open WhatsApp
-		window.open(whatsappUrl, "_blank");
-
-		setIsSubmitting(false);
+		if (crmStatus !== "ready") return;
 		setIsSuccess(true);
-		setFormData({
-			firstName: "",
-			lastName: "",
-			email: "",
-			phone: "",
-			company: "",
-			interest: "Billboard / OOH",
-			budget: "",
-			message: "",
-		});
+		setFormData(emptyForm);
 	};
+
+	const crmMessage = [
+		`Interest: ${formData.interest}`,
+		`Budget: ${formData.budget || "Not specified"}`,
+		"",
+		formData.details,
+	].join("\n");
 
 	return (
 		<div className='min-h-screen bg-gray-50 font-sans'>
@@ -111,7 +89,7 @@ ${formData.message}`;
 										Email Us
 									</h3>
 									<a
-										href='mailto:hello@mybuma.com'
+										href='mailto:business@mybuma.com'
 										className='text-gray-600 hover:text-primary-purple transition-colors'
 									>
 										business@mybuma.com
@@ -142,25 +120,6 @@ ${formData.message}`;
 										className='text-gray-600 hover:text-primary-purple transition-colors font-medium'
 									>
 										+27 65 694 6477
-									</a>
-								</div>
-							</div>
-
-							<div className='flex items-start gap-4 group'>
-								<div className='w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center text-primary-purple shrink-0 group-hover:bg-primary-purple group-hover:text-white transition-colors duration-300'>
-									<Icon icon='mdi:whatsapp' className='w-6 h-6' />
-								</div>
-								<div>
-									<h3 className='font-semibold text-gray-900'>
-										Chat On WhatsApp
-									</h3>
-									<a
-										href='https://wa.me/2348064968725'
-										target='_blank'
-										rel='noopener noreferrer'
-										className='text-gray-600 hover:text-primary-purple transition-colors font-medium'
-									>
-										+234 806 496 8725
 									</a>
 								</div>
 							</div>
@@ -217,7 +176,7 @@ ${formData.message}`;
 						Tell us about your project
 					</h2>
 					<p className='text-gray-500 mb-8'>
-						We'd love to hear more about your advertising needs.
+						We&apos;d love to hear more about your advertising needs.
 					</p>
 
 					{isSuccess ? (
@@ -229,9 +188,8 @@ ${formData.message}`;
 								Message Sent!
 							</h3>
 							<p className='text-gray-600 max-w-md mx-auto mb-8'>
-								Thank you for reaching out. We have opened WhatsApp to
-								finalize your inquiry details. Our team will review
-								your request and get back to you shortly.
+								Thank you for reaching out. Our team will review your
+								request and get back to you within one business day.
 							</p>
 							<button
 								onClick={() => setIsSuccess(false)}
@@ -241,41 +199,43 @@ ${formData.message}`;
 							</button>
 						</div>
 					) : (
-						<form onSubmit={handleSubmit} className='space-y-6'>
+						<form id='contact-form' onSubmit={handleSubmit} className='space-y-6'>
+							<input type='hidden' name='tags' value='buma,contact' />
+							<input type='hidden' name='message' value={crmMessage} />
 							<div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
 								<div className='space-y-2'>
 									<label
-										htmlFor='firstName'
+										htmlFor='first_name'
 										className='text-sm font-semibold text-gray-700'
 									>
 										First Name <span className='text-red-500'>*</span>
 									</label>
 									<input
 										type='text'
-										id='firstName'
-										name='firstName'
+										id='first_name'
+										name='first_name'
 										required
 										placeholder='John'
 										className='w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-purple focus:ring-4 focus:ring-primary-purple/10 outline-none transition-all'
-										value={formData.firstName}
+										value={formData.first_name}
 										onChange={handleChange}
 									/>
 								</div>
 								<div className='space-y-2'>
 									<label
-										htmlFor='lastName'
+										htmlFor='last_name'
 										className='text-sm font-semibold text-gray-700'
 									>
 										Last Name <span className='text-red-500'>*</span>
 									</label>
 									<input
 										type='text'
-										id='lastName'
-										name='lastName'
+										id='last_name'
+										name='last_name'
 										required
 										placeholder='Doe'
 										className='w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-purple focus:ring-4 focus:ring-primary-purple/10 outline-none transition-all'
-										value={formData.lastName}
+										value={formData.last_name}
 										onChange={handleChange}
 									/>
 								</div>
@@ -346,7 +306,7 @@ ${formData.message}`;
 										htmlFor='interest'
 										className='text-sm font-semibold text-gray-700'
 									>
-										I'm interested in...
+										I&apos;m interested in...
 									</label>
 									<div className='relative'>
 										<select
@@ -402,44 +362,31 @@ ${formData.message}`;
 
 							<div className='space-y-2'>
 								<label
-									htmlFor='message'
+									htmlFor='details'
 									className='text-sm font-semibold text-gray-700'
 								>
 									Project Details{" "}
 									<span className='text-red-500'>*</span>
 								</label>
 								<textarea
-									id='message'
-									name='message'
+									id='details'
+									name='details'
 									required
 									rows={4}
 									placeholder='Tell us more about your campaign goals, target audience, and any specific locations...'
 									className='w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-purple focus:ring-4 focus:ring-primary-purple/10 outline-none transition-all resize-none'
-									value={formData.message}
+									value={formData.details}
 									onChange={handleChange}
 								/>
 							</div>
 
+							{crmStatus === "error" && <CrmFallbackNotice />}
 							<button
 								type='submit'
-								disabled={isSubmitting}
-								className={`w-full py-4 px-6 rounded-xl text-white font-bold text-lg shadow-lg shadow-primary-purple/20 transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 ${
-									isSubmitting
-										? "bg-gray-400 cursor-not-allowed"
-										: "bg-primary-purple hover:bg-primary-purple-dark"
-								}`}
+								disabled={crmStatus !== "ready"}
+								className={button({ variant: "primary", size: "lg", className: "w-full" })}
 							>
-								{isSubmitting ? (
-									<span className='flex items-center justify-center gap-2'>
-										<Icon
-											icon='mdi:loading'
-											className='animate-spin w-5 h-5'
-										/>
-										Sending...
-									</span>
-								) : (
-									"Submit Request"
-								)}
+								{crmStatus === "loading" ? "Loading..." : "Submit Request"}
 							</button>
 						</form>
 					)}

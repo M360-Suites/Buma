@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
+import { Google_Sans } from "next/font/google";
 import "./globals.css";
 import Header from "@/layouts/Header";
 import Footer from "@/layouts/Footer";
 import ClarityScript from "@/components/Clarity";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { CartProvider } from "@/components/cart/CartProvider";
+import CrmCapture from "@/components/CrmCapture";
 import { Toaster } from "sonner";
 import AnalyticsScript from "@/components/Analytics";
 
+const googleSans = Google_Sans({
+	subsets: ["latin"],
+	display: "swap",
+	variable: "--font-google-sans",
+	adjustFontFallback: false,
+});
+
+const SITE_URL = "https://www.mybuma.com";
+
 export const metadata: Metadata = {
+	metadataBase: new URL(SITE_URL),
 	title: "Buma | Africa's No.1 Media Buying Marketplace",
 	description:
 		"Seamlessly search, book, and manage advertising spaces across Africa. From Billboards (OOH) to Radio, TV, PR, and Influencer marketing — Buma connects brands with premium ad slots at the best rates.",
@@ -44,7 +56,7 @@ export const metadata: Metadata = {
 		title: "Buma | Africa's No.1 Media Buying Marketplace",
 		description:
 			"Find and book the perfect advertising spots for your brand across Africa. Real-time availability for Billboards, Radio, PR, and more.",
-		url: "https://www.mybuma.com",
+		url: SITE_URL,
 		siteName: "Buma",
 		images: [
 			{
@@ -70,28 +82,18 @@ const websiteSchema = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
 	name: "Buma",
-	url: "https://www.mybuma.com",
-	potentialAction: {
-		"@type": "SearchAction",
-		target: "https://www.mybuma.com/?s={search_term_string}",
-		"query-input": "required name=search_term_string",
-	},
+	url: SITE_URL,
 };
 
+// TODO: add Buma's social profile URLs to `sameAs` once confirmed.
 const organizationSchema = {
 	"@context": "https://schema.org",
 	"@type": "Organization",
 	name: "Buma",
-	url: "https://www.mybuma.com",
-	logo: "https://www.mybuma.com/logo.png",
+	url: SITE_URL,
+	logo: `${SITE_URL}/buma.png`,
 	description:
-		"Buma is a modern platform offering innovative products and services designed to simplify everyday living and enhance customer experiences.",
-	sameAs: [
-		"https://www.instagram.com/",
-		"https://www.facebook.com/",
-		"https://www.linkedin.com/",
-		"https://www.twitter.com/",
-	],
+		"Buma is a media buying marketplace for Africa. Brands search, compare and book billboards (OOH), radio, TV, PR and influencer placements in one place.",
 };
 
 export default function RootLayout({
@@ -100,7 +102,7 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang='en'>
+		<html lang='en' className={googleSans.variable}>
 			<head>
 				<script
 					type='application/ld+json'
@@ -116,10 +118,12 @@ export default function RootLayout({
 				/>
 			</head>
 			<body className={`antialiased`}>
-				<Header />
-				{children}
-				<Footer />
-				<FloatingWhatsApp />
+				<CartProvider>
+					<Header />
+					{children}
+					<Footer />
+				</CartProvider>
+				<CrmCapture />
 				<ClarityScript />
 				<AnalyticsScript />
 				<Toaster richColors position='top-right' />

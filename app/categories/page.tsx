@@ -1,7 +1,6 @@
 import Body from "@/components/categories/Body";
-// import Hero from "@/components/categories/Hero";
 import ListSpace from "@/components/ListSpace";
-// import Spaces from "@/components/Spaces";
+import { getBillboards } from "@/lib/media";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,14 +20,15 @@ export const metadata: Metadata = {
 	],
 };
 
-const page = () => {
+// Re-fetch inventory from Sanity at most every 5 minutes.
+export const revalidate = 300;
+
+export default async function CategoriesPage() {
+	const { items, error } = await getBillboards();
 	return (
 		<div>
-			{/* <Hero /> */}
-			<Body />
-			{/* <Spaces /> */}
+			<Body billboards={items} error={error} />
 			<ListSpace />
 		</div>
 	);
-};
-export default page;
+}

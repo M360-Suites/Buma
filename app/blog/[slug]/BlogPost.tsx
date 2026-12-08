@@ -1,6 +1,6 @@
 "use client";
-import { BlogPost as BlogPostType } from "@/utils/sanity";
-import { urlFor } from "@/utils/sanity";
+import { BlogPost as BlogPostType } from "@/lib/blog";
+import { urlFor } from "@/lib/blog";
 import Image from "next/image";
 import Link from "next/link";
 import {
